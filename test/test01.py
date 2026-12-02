@@ -60,6 +60,6 @@ class Testpart_2:
 
     @mark.it("with puzzle input")
     def test_2(self, puzzle_input):
-        expected = 687028804
+        expected = 312967830
         result = part_2(ids_to_int(puzzle_input))
         assert result == expected

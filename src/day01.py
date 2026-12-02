@@ -7,19 +7,6 @@ def ids_to_int(ids: list[str]) -> list[int]:
     return [int(i) for i in ids]
 
 
-def return_top_3_product(ids: list[int]) -> int:
-    zeroes = [0] * (max(ids) + 1)
-    for id in ids:
-        zeroes[id] += 1
-    prod = 1
-    biggest = 0
-    for _ in range(3):
-        biggest = zeroes.index(max(zeroes))
-        prod *= biggest
-        zeroes[biggest] = 0
-    return prod
-
-
 def get_counts(ids: list[int]) -> list[int]:
     counts = [0] * (max(ids))
     for id in ids:
