@@ -2,3 +2,4 @@ venv
 input
 **.pyc
 **__init__.py
+testing.py
