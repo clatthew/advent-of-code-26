@@ -9,7 +9,7 @@ def find_barcode_period(barcode: str) -> int:
 def try_period(barcode: str, period: int) -> bool:
     b_len = len(barcode)
     for offset in range(period):
-        indices = [offset + i * period for i in range(b_len)]
+        indices = [offset + i * period for i in range(int(b_len / period + 1))]
         candidates = [barcode[i] for i in indices if i < b_len]
         colour = candidates[0]
         for candidate in candidates[1:]:
