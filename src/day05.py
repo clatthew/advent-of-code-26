@@ -69,29 +69,18 @@ def push_button(button: str, display: str) -> str:
     return display
 
 
-def sort_buttons(buttons: list[str]) -> tuple[list[str], list[str]]:
-    numbers = []
-    operations = [""]
-    for button in buttons:
-        if button.isdigit():
-            numbers.append(button)
-        else:
-            operations.append(button)
-    return numbers, operations
-
-
-def find_button_seqs(numbers: list[str], operations: list[str]) -> list[list[str]]:
+def find_button_seqs(buttons: list[str]) -> list[list[str]]:
     options = []
-    for first_press in numbers + operations:
-        for second_press in numbers + operations:
-            for third_press in numbers + operations:
+    for first_press in buttons:
+        for second_press in buttons:
+            for third_press in buttons:
                 options.append([first_press, second_press, third_press])
     return options
 
 
-def find_every_number(numbers: list[str], operations: list[str]) -> list[int]:
+def find_every_number(buttons: list[str]) -> list[int]:
     found_numbers = []
-    for seq in find_button_seqs(numbers, operations):
+    for seq in find_button_seqs(buttons):
         result = push_buttons(seq)
         if result in found_numbers:
             continue
@@ -100,7 +89,7 @@ def find_every_number(numbers: list[str], operations: list[str]) -> list[int]:
 
 
 def part_1(buttons: list[str]) -> int:
-    return sum(find_every_number(*sort_buttons(buttons)))
+    return sum(find_every_number(buttons))
 
 
 def investigate_number(number: int, buttons: list[str]) -> list[int]:

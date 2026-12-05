@@ -2,7 +2,6 @@ from pytest import fixture, mark
 from src.day05 import (
     p_ary,
     push_buttons,
-    sort_buttons,
     find_every_number,
     part_1,
     part_2,
@@ -127,17 +126,6 @@ class Testpush_buttons:
         assert result == expected
 
 
-class Testsort_buttons:
-    @mark.it("sorts numbers and operations into separate lists")
-    def test_1(self):
-        buttons = ["9", "*9", "/2", "1->9", "7", "oct", "bksp"]
-        e_num = ["9", "7"]
-        e_op = ["", "*9", "/2", "1->9", "oct", "bksp"]
-        r_num, r_op = sort_buttons(buttons)
-        assert e_num == r_num
-        assert e_op == r_op
-
-
 class Testfind_every_number:
     @mark.it("test data")
     def test_1(self):
@@ -166,7 +154,7 @@ class Testfind_every_number:
             891,
             999,
         ]
-        result = sorted(find_every_number(*sort_buttons(buttons)))
+        result = sorted(find_every_number(buttons))
         assert result == expected
 
 
