@@ -8,11 +8,13 @@ from src.day09 import (
     part_1,
     fix_mainboard,
     fill_mainboard,
-    steps_to_pos,
+    # steps_to_pos,
     get_next_pos,
     get_candidates,
     remove_blocker_frame,
     part_2,
+    len_circuit_from,
+    sub_loop_in_mainboard_2,
 )
 
 
@@ -340,8 +342,8 @@ class Testfill_mainboard:
         assert result == expected
 
 
-class Teststeps_to_pos:
-    @mark.it("Correctly identifies circuit size 6")
+class Testlen_circuit_from:
+    @mark.it("Identifies circuit length 6")
     def test_1(self):
         mainboard = [
             "########",
@@ -353,13 +355,11 @@ class Teststeps_to_pos:
             "#L-J#LJ#",
             "########",
         ]
-        c_pos = (1, 1)
-        next_pos = get_next_pos(mainboard, c_pos)
         expected = 6
-        result = steps_to_pos(mainboard, c_pos, c_pos, next_pos)
+        result = len_circuit_from(mainboard, (1, 1), 31)
         assert result == expected
 
-    @mark.it("Correctly identifies circuit size 22")
+    @mark.it("Identifies circuit length 22")
     def test_2(self):
         mainboard = [
             "########",
@@ -371,11 +371,97 @@ class Teststeps_to_pos:
             "#L-J#LJ#",
             "########",
         ]
-        c_pos = (3, 4)
-        next_pos = get_next_pos(mainboard, c_pos)
         expected = 22
-        result = steps_to_pos(mainboard, c_pos, c_pos, next_pos)
+        result = len_circuit_from(mainboard, (3, 1), 31)
         assert result == expected
+
+    @mark.it("Returns None for non-circuit")
+    def test_3(self):
+        mainboard = [
+            "########",
+            "#F-7#F7#",
+            "#L-JFJ|#",
+            "#F.-JFJ#",
+            "#L--7L7#",
+            "#F-7L7|#",
+            "#L-J#LJ#",
+            "########",
+        ]
+        expected = None
+        result = len_circuit_from(mainboard, (3, 1), 31)
+        assert result == expected
+
+
+class Testsub_loop_in_mainboard_2:
+    @mark.it("Returns true for mainboard with sub-loops")
+    def test_3(self):
+        mainboard = [
+            "########",
+            "#F-7#F7#",
+            "#L-JFJ|#",
+            "#F.-JFJ#",
+            "#L--7L7#",
+            "#F-7L7|#",
+            "#L-J#LJ#",
+            "########",
+        ]
+        expected = True
+        result = sub_loop_in_mainboard_2(mainboard)
+        assert result == expected
+
+    @mark.it("Returns false for mainboard with single circuit")
+    def test_2(self):
+        mainboard = [
+            "########",
+            "#F-7#F7#",
+            "#L7|FJ|#",
+            "#FJLJFJ#",
+            "#L7F7L7#",
+            "#FJ|L7|#",
+            "#L-J#LJ#",
+            "########",
+        ]
+        expected = False
+        result = sub_loop_in_mainboard_2(mainboard)
+        assert result == expected
+
+
+# class Teststeps_to_pos:
+#     @mark.it("Correctly identifies circuit size 6")
+#     def test_1(self):
+#         mainboard = [
+#             "########",
+#             "#F-7#F7#",
+#             "#L-JFJ|#",
+#             "#F--JFJ#",
+#             "#L--7L7#",
+#             "#F-7L7|#",
+#             "#L-J#LJ#",
+#             "########",
+#         ]
+#         c_pos = (1, 1)
+#         next_pos = get_next_pos(mainboard, c_pos)
+#         expected = 6
+#         result = steps_to_pos(mainboard, c_pos, c_pos, next_pos)
+#         assert result == expected
+
+#     @mark.it("Correctly identifies circuit size 22")
+#     def test_2(self):
+#         mainboard = [
+#             "########",
+#             "#F-7#F7#",
+#             "#L-JFJ|#",
+#             "#F--JFJ#",
+#             "#L--7L7#",
+#             "#F-7L7|#",
+#             "#L-J#LJ#",
+#             "########",
+#         ]
+#         c_pos = (3, 4)
+#         next_pos = get_next_pos(mainboard, c_pos)
+#         expected = 22
+#         result = steps_to_pos(mainboard, c_pos, c_pos, next_pos)
+#         assert result == expected
 
 
 class Testget_candidates:
@@ -415,7 +501,7 @@ a = [
 class Testpart_2:
     # @mark.skip
     def test_puzzle_input(self, puzzle_input):
-        expected = 0
+        expected = 8776825166
         result = part_2(puzzle_input)
         assert result == expected
 

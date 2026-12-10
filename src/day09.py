@@ -74,10 +74,6 @@ def add_trace(mainboard: list[str], row: int, col: int) -> str | None:
         return "F"
 
 
-def print_mainboard(mainboard: list[str]) -> None:
-    print("\n".join(mainboard))
-
-
 def make_fix(mainboard: list[str]) -> tuple[list[str], bool]:
     for i, row in enumerate(mainboard[1:-1], 1):
         for j, col in enumerate(row[1:-1], 1):
@@ -203,7 +199,7 @@ def get_candidates(mainboard: list[str], row: int, col: int) -> list[str]:
 
 def get_next_pos(
     mainboard: list[str], c_pos: tuple[int, int], l_pos: tuple[int, int] | None = None
-) -> tuple[int, int]:
+) -> tuple[int, int] | None:
     symbol = mainboard[c_pos[0]][c_pos[1]]
     if l_pos is None:
         if symbol == "|":
@@ -218,7 +214,7 @@ def get_next_pos(
             return c_pos[0] - 1, c_pos[1]
         if symbol == "7":
             return c_pos[0] + 1, c_pos[1]
-        raise AssertionError(f"Invalid symbol {symbol}")
+        return None
     if symbol == "|":
         if l_pos[0] > c_pos[0]:
             return c_pos[0] - 1, c_pos[1]
@@ -243,43 +239,53 @@ def get_next_pos(
         if l_pos[0] > c_pos[0]:
             return c_pos[0], c_pos[1] - 1
         return c_pos[0] + 1, c_pos[1]
-    raise AssertionError(f"invalid sybol {symbol}")
 
 
-# maybe rewrite this function without recursion to avoid recursionerror
-def steps_to_pos(
+def len_circuit_from(
     mainboard: list[str],
-    target: tuple[int, int],
-    last_pos: tuple[int, int],
-    current_pos: tuple[int, int],
-) -> int:
-    if current_pos == target:
-        return 1
-    next_pos = get_next_pos(mainboard, current_pos, last_pos)
-    return 1 + steps_to_pos(mainboard, target, current_pos, next_pos)
+    start_pos: tuple[int, int],
+    max_len: int,
+    checkeds: list[list[int]],
+) -> tuple[int | None, list[list[int]]]:
+    last_pos = start_pos
+    current_pos = get_next_pos(mainboard, last_pos)
+    if current_pos is None:
+        return None, checkeds
+    for d in range(2, max_len):
+        checkeds[current_pos[0]][current_pos[1]] = 1
+        next_pos = get_next_pos(mainboard, current_pos, last_pos)
+        if next_pos is None:
+            return None, checkeds
+        if next_pos == start_pos:
+            return d, checkeds
+        last_pos = current_pos
+        current_pos = next_pos
+    return None, checkeds
 
 
-def sub_loop_in_mainboard(mainboard: list[str]) -> bool:
+def sub_loop_in_mainboard_2(mainboard: list[str]) -> bool:
     mainboard_string = "".join(mainboard)
     max_circuit_len = len(mainboard_string.replace("#", ""))
+    checkeds = [[0 for _ in mainboard[0]] for _ in mainboard]
     for i, row in enumerate(mainboard):
         for j, cell in enumerate(row):
+            if checkeds[i][j]:
+                continue
             if cell in ["#", "."]:
                 continue
-            try:
-                circuit_len = steps_to_pos(
-                    mainboard, (i, j), (i, j), get_next_pos(mainboard, (i, j))
-                )
-                return circuit_len < max_circuit_len
-            except AssertionError:
+            circuit_len, checkeds = len_circuit_from(
+                mainboard, (i, j), max_circuit_len, checkeds
+            )
+            if circuit_len is None:
                 continue
+            if circuit_len < max_circuit_len:
+                return True
     return False
 
 
 def fill_mainboard(mainboard: list[str]) -> list[str] | None:
-    print_mainboard(mainboard)
     mainboard_str = "".join(mainboard)
-    if sub_loop_in_mainboard(mainboard):
+    if sub_loop_in_mainboard_2(mainboard):
         return None
     if "." not in mainboard_str:
         return mainboard
@@ -296,7 +302,7 @@ def fill_mainboard(mainboard: list[str]) -> list[str] | None:
                         mainboard[:i]
                         + [f"{row[:j]}{c}{row[j + 1 :]}"]
                         + mainboard[i + 1 :]
-                    )
+                    ),
                 )
                 if next_step:
                     return next_step
@@ -305,6 +311,5 @@ def fill_mainboard(mainboard: list[str]) -> list[str] | None:
 
 def part_2(mainboard: list[str]) -> int | None:
     filled_mainboard = fill_mainboard(add_blocker_frame(mainboard))
-    print(filled_mainboard)
     if filled_mainboard:
         return get_print_time(remove_blocker_frame(filled_mainboard))
